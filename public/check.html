@@ -394,9 +394,11 @@
             .kv-grid.col-4, .kv-grid.col-5, .kv-grid.col-6 {
                 grid-template-columns: 1fr;
             }
+            .kv.span-2, .kv.span-3, .kv.span-4, .kv.span-5, .kv.span-6 { grid-column: auto; }
             .flag-chips, .flag-chips.col-4, .flag-chips.col-5 {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
+            .flag-chip { padding: 8px 10px; font-size: 12.5px; gap: 6px; }
         }
 
         /* ===== 属性标记 chips ===== */
@@ -575,7 +577,7 @@
             box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
         }
 
-        .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+        .table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 12px; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
         th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: center; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
         th {
@@ -586,7 +588,6 @@
         tr:last-child td { border-bottom: none; }
         tbody tr:nth-child(even) td { background: var(--surface-hover); }
         tbody tr:hover td { background: var(--surface); }
-        .table-wrap.factor-table { min-width: 640px; }
         .factor-table table { min-width: 640px; }
 
         .ok { color: var(--green); font-weight: 600; }
@@ -691,16 +692,49 @@
         footer svg { width: 18px; height: 18px; fill: currentColor; }
 
         @media (max-width: 768px) {
+            .app { padding: 0 16px 48px; }
             .topbar { top: 14px; right: 16px; }
             .header { padding-top: 96px; }
+            .tabs { display: flex; width: 100%; }
+            .tab {
+                flex: 1; min-width: 0; justify-content: center;
+                padding: 9px 8px; gap: 6px; font-size: 13px; white-space: nowrap;
+            }
+            .tab svg { flex-shrink: 0; }
             .card { padding: 20px; }
-            .overview-top { padding: 16px; }
-            .overview-grid { grid-template-columns: repeat(2, 1fr); }
+            .overview-top { padding: 16px; gap: 16px; }
+            .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .overview-grid .stat { padding: 12px; min-width: 0; }
+            .overview-score-ring { align-self: center; }
             .score-row { grid-template-columns: 90px 1fr 58px; grid-template-rows: auto auto; gap: 6px 12px; }
             .score-risk { grid-column: 1 / -1; text-align: center; }
             .searchbar { flex-direction: column; align-items: stretch; }
-            .searchbar input[type="text"] { width: 100%; }
+            .searchbar input[type="text"] { width: 100%; font-size: 16px; }
+            .version-switch { width: 100%; }
+            .version-switch .version-btn { flex: 1; }
             .status { justify-content: center; }
+            .risk-score-layout { flex-direction: column; gap: 24px; padding: 18px 16px; }
+            .risk-ring-container { width: 100%; }
+            .risk-ring-meta { max-width: 100%; }
+            .risk-bars-container { width: 100%; }
+            .overall-score { flex-direction: column; gap: 16px; padding: 18px 16px; }
+            .overall-desc { max-width: 100%; }
+            .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 520px) {
+            .overview-top { flex-direction: column; align-items: stretch; }
+            .overview-score-ring { align-self: center; }
+            .ip-hero { width: 100%; }
+            .ip-hero-value { font-size: 1.35rem; }
+        }
+        @media (max-width: 400px) {
+            .card { padding: 16px; }
+            .tab { padding: 9px 4px; font-size: 12.5px; gap: 4px; }
+            .tab svg { width: 14px; height: 14px; }
+            .overview-grid { grid-template-columns: 1fr; }
+            .flag-chips, .flag-chips.col-4, .flag-chips.col-5 { grid-template-columns: 1fr; }
+            .score-row { grid-template-columns: 76px 1fr 44px; gap: 4px 8px; }
+            .media-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -1048,7 +1082,7 @@
     <!-- 媒体可达 -->
     <section class="card" id="media">
         <div class="card-head"><span class="h2-icon">🌐</span><h2 data-i18n="card.media">网站可达性</h2></div>
-        <div class="media-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="media-grid">
             <div class="media-item"><span class="media-name">TikTok</span><span class="media-status pending" id="mediaTikTok">--</span></div>
             <div class="media-item"><span class="media-name">Disney+</span><span class="media-status pending" id="mediaDisney">--</span></div>
             <div class="media-item"><span class="media-name">Netflix</span><span class="media-status pending" id="mediaNetflix">--</span></div>

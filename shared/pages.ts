@@ -277,7 +277,7 @@ export const INDEX_HTML: string = String.raw`<!DOCTYPE html>
     /* ---- 测试卡片 ---- */
     .test-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
       gap: 22px;
     }
     .test-card {
@@ -459,11 +459,25 @@ export const INDEX_HTML: string = String.raw`<!DOCTYPE html>
     footer a:hover { text-decoration: underline; }
 
     @media (max-width: 640px) {
+      .app { padding: 0 16px 48px; }
       .topbar { top: 14px; right: 16px; }
       .header { padding-top: 96px; }
+      .header p { font-size: 14px; }
+      .tabs { display: flex; width: 100%; }
+      .tab {
+        flex: 1; min-width: 0; justify-content: center;
+        padding: 9px 8px; gap: 6px; font-size: 13px; white-space: nowrap;
+      }
+      .tab svg { flex-shrink: 0; }
       .test-card { padding: 20px; }
       .test-row { flex-direction: column; align-items: flex-start; gap: 6px; }
       .test-value { text-align: left; }
+      .test-value { max-width: 100%; overflow-wrap: anywhere; }
+    }
+    @media (max-width: 400px) {
+      .tab { padding: 9px 4px; font-size: 12.5px; gap: 4px; }
+      .tab svg { width: 14px; height: 14px; }
+      .test-card { padding: 16px; }
     }
   </style>
 </head>
@@ -1430,9 +1444,11 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
             .kv-grid.col-4, .kv-grid.col-5, .kv-grid.col-6 {
                 grid-template-columns: 1fr;
             }
+            .kv.span-2, .kv.span-3, .kv.span-4, .kv.span-5, .kv.span-6 { grid-column: auto; }
             .flag-chips, .flag-chips.col-4, .flag-chips.col-5 {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
+            .flag-chip { padding: 8px 10px; font-size: 12.5px; gap: 6px; }
         }
 
         /* ===== 属性标记 chips ===== */
@@ -1611,7 +1627,7 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
             box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
         }
 
-        .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+        .table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 12px; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
         th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: center; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
         th {
@@ -1622,7 +1638,6 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
         tr:last-child td { border-bottom: none; }
         tbody tr:nth-child(even) td { background: var(--surface-hover); }
         tbody tr:hover td { background: var(--surface); }
-        .table-wrap.factor-table { min-width: 640px; }
         .factor-table table { min-width: 640px; }
 
         .ok { color: var(--green); font-weight: 600; }
@@ -1727,16 +1742,49 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
         footer svg { width: 18px; height: 18px; fill: currentColor; }
 
         @media (max-width: 768px) {
+            .app { padding: 0 16px 48px; }
             .topbar { top: 14px; right: 16px; }
             .header { padding-top: 96px; }
+            .tabs { display: flex; width: 100%; }
+            .tab {
+                flex: 1; min-width: 0; justify-content: center;
+                padding: 9px 8px; gap: 6px; font-size: 13px; white-space: nowrap;
+            }
+            .tab svg { flex-shrink: 0; }
             .card { padding: 20px; }
-            .overview-top { padding: 16px; }
-            .overview-grid { grid-template-columns: repeat(2, 1fr); }
+            .overview-top { padding: 16px; gap: 16px; }
+            .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .overview-grid .stat { padding: 12px; min-width: 0; }
+            .overview-score-ring { align-self: center; }
             .score-row { grid-template-columns: 90px 1fr 58px; grid-template-rows: auto auto; gap: 6px 12px; }
             .score-risk { grid-column: 1 / -1; text-align: center; }
             .searchbar { flex-direction: column; align-items: stretch; }
-            .searchbar input[type="text"] { width: 100%; }
+            .searchbar input[type="text"] { width: 100%; font-size: 16px; }
+            .version-switch { width: 100%; }
+            .version-switch .version-btn { flex: 1; }
             .status { justify-content: center; }
+            .risk-score-layout { flex-direction: column; gap: 24px; padding: 18px 16px; }
+            .risk-ring-container { width: 100%; }
+            .risk-ring-meta { max-width: 100%; }
+            .risk-bars-container { width: 100%; }
+            .overall-score { flex-direction: column; gap: 16px; padding: 18px 16px; }
+            .overall-desc { max-width: 100%; }
+            .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 520px) {
+            .overview-top { flex-direction: column; align-items: stretch; }
+            .overview-score-ring { align-self: center; }
+            .ip-hero { width: 100%; }
+            .ip-hero-value { font-size: 1.35rem; }
+        }
+        @media (max-width: 400px) {
+            .card { padding: 16px; }
+            .tab { padding: 9px 4px; font-size: 12.5px; gap: 4px; }
+            .tab svg { width: 14px; height: 14px; }
+            .overview-grid { grid-template-columns: 1fr; }
+            .flag-chips, .flag-chips.col-4, .flag-chips.col-5 { grid-template-columns: 1fr; }
+            .score-row { grid-template-columns: 76px 1fr 44px; gap: 4px 8px; }
+            .media-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -2084,7 +2132,7 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
     <!-- 媒体可达 -->
     <section class="card" id="media">
         <div class="card-head"><span class="h2-icon">🌐</span><h2 data-i18n="card.media">网站可达性</h2></div>
-        <div class="media-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="media-grid">
             <div class="media-item"><span class="media-name">TikTok</span><span class="media-status pending" id="mediaTikTok">--</span></div>
             <div class="media-item"><span class="media-name">Disney+</span><span class="media-status pending" id="mediaDisney">--</span></div>
             <div class="media-item"><span class="media-name">Netflix</span><span class="media-status pending" id="mediaNetflix">--</span></div>
@@ -4743,11 +4791,12 @@ export const SPEED_HTML: string = String.raw`<!DOCTYPE html>
       color: var(--text-2); margin-bottom: 10px; letter-spacing: 0.02em;
     }
     .node-panel > label:not(:first-child) { margin-top: 18px; }
-    .node-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .node-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .node-col { min-width: 0; }
     .node-col > label { display: block; font-family: var(--font-head); font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: 10px; letter-spacing: 0.02em; }
-    .select-wrap { position: relative; }
+    .select-wrap { position: relative; min-width: 0; }
     .select-trigger {
-      display: flex; align-items: center; gap: 12px; width: 100%;
+      display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0;
       min-height: 56px; padding: 8px 16px; border-radius: 20px;
       border: 1px solid var(--border); background: var(--surface);
       cursor: pointer; transition: all 0.25s ease; text-align: left;
@@ -4826,11 +4875,11 @@ export const SPEED_HTML: string = String.raw`<!DOCTYPE html>
     .node-hint { margin-top: 10px; font-size: 12.5px; color: var(--text-3); text-align: center; }
 
     /* ---------- 指标卡片 ---------- */
-    .metrics { width: 100%; margin: 0 auto 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .metrics { width: 100%; margin: 0 auto 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
     .metric {
       background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
       padding: 26px; box-shadow: var(--card-shadow); backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px); text-align: center;
+      -webkit-backdrop-filter: blur(10px); text-align: center; min-width: 0;
       transition: transform 0.3s ease, border-color 0.3s ease;
       animation: fadeUp 0.7s ease both;
     }
@@ -4890,13 +4939,31 @@ export const SPEED_HTML: string = String.raw`<!DOCTYPE html>
     }
 
     @media (max-width: 860px) {
-      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
+      .app { padding: 0 16px 48px; }
       .topbar { top: 14px; right: 16px; }
       .header { padding-top: 96px; }
-      .metrics { grid-template-columns: 1fr 1fr; gap: 12px; }
-      .metric .m-value { font-size: 24px; }
+      .header p { font-size: 14px; }
+      .tabs { display: flex; width: 100%; }
+      .tab {
+        flex: 1; min-width: 0; justify-content: center;
+        padding: 9px 8px; gap: 6px; font-size: 13px; white-space: nowrap;
+      }
+      .tab svg { flex-shrink: 0; }
+      .node-row { grid-template-columns: 1fr; gap: 14px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .metric { padding: 18px 12px; }
+      .metric .m-label { font-size: 11.5px; letter-spacing: 0.03em; }
+      .metric .m-value { font-size: 22px; }
+    }
+    @media (max-width: 400px) {
+      .tab { padding: 9px 4px; font-size: 12.5px; gap: 4px; }
+      .tab svg { width: 14px; height: 14px; }
+      .metrics { gap: 10px; }
+      .metric { padding: 14px 8px; border-radius: 16px; }
+      .metric .m-value { font-size: 18px; }
     }
   </style>
 </head>
