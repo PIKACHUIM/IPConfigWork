@@ -1758,11 +1758,18 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
             .overview-score-ring { align-self: center; }
             .score-row { grid-template-columns: 90px 1fr 58px; grid-template-rows: auto auto; gap: 6px 12px; }
             .score-risk { grid-column: 1 / -1; text-align: center; }
-            .searchbar { flex-direction: column; align-items: stretch; }
-            .searchbar input[type="text"] { width: 100%; font-size: 16px; }
-            .version-switch { width: 100%; }
-            .version-switch .version-btn { flex: 1; }
-            .status { justify-content: center; }
+            .searchbar {
+                display: grid; grid-template-columns: auto minmax(0, 1fr);
+                gap: 10px; align-items: center; padding: 12px;
+            }
+            .searchbar input[type="text"] { grid-column: 1 / -1; width: 100%; font-size: 16px; }
+            .version-switch { width: auto; margin-left: 0; justify-self: start; }
+            .version-switch .version-btn { flex: none; padding: 8px 14px; }
+            .searchbar .btn-primary {
+                grid-column: 2; width: 100%; justify-content: center;
+                padding: 12px 14px; font-size: 14px; min-height: 44px;
+            }
+            .status { grid-column: 1 / -1; justify-self: center; justify-content: center; }
             .risk-score-layout { flex-direction: column; gap: 24px; padding: 18px 16px; }
             .risk-ring-container { width: 100%; }
             .risk-ring-meta { max-width: 100%; }
@@ -1793,6 +1800,8 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
             .overview-grid { grid-template-columns: 1fr; }
             .flag-chips, .flag-chips.col-4, .flag-chips.col-5 { grid-template-columns: 1fr; }
             .score-row { grid-template-columns: 76px 1fr 44px; gap: 4px 8px; }
+            .version-switch .version-btn { padding: 8px 12px; }
+            .searchbar .btn-primary { padding: 12px 10px; font-size: 13.5px; }
             .factor-table th, .factor-table td { padding: 7px 2px; font-size: 10px; }
             .factor-table th { font-size: 10px; }
         }
