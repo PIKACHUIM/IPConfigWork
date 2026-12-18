@@ -1751,6 +1751,22 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
         .media-status.testing { color: var(--yellow); background: rgba(251, 191, 36, 0.1); }
         .media-status.pending { color: var(--text-3); background: var(--surface); }
 
+        /* 返回顶部（移动端） */
+        .back-top {
+            position: fixed; right: 14px; bottom: 18px; z-index: 60;
+            display: none; align-items: center; justify-content: center;
+            width: 40px; height: 40px; border-radius: 50%;
+            border: 1px solid var(--border); background: var(--header-bg);
+            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            color: var(--text-2); cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+            opacity: 0; transform: translateY(8px);
+            transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+        .back-top.show { opacity: 1; transform: translateY(0); }
+        .back-top:hover { border-color: var(--accent); color: var(--accent); }
+        .back-top svg { width: 18px; height: 18px; }
+
         footer {
             margin-top: 40px; text-align: center; color: var(--text-3); font-size: 13px;
             display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 20px;
@@ -1761,129 +1777,194 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
         footer svg { width: 18px; height: 18px; fill: currentColor; }
 
         @media (max-width: 768px) {
-            .app { padding: 0 16px 48px; }
-            .topbar { top: 14px; right: 16px; }
-            .header { padding-top: 96px; }
-            .tabs { display: flex; width: 100%; }
+            .app { padding: 0 12px 36px; }
+            .topbar { top: 10px; right: 12px; gap: 6px; }
+            .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
+            .icon-btn svg { width: 17px; height: 17px; }
+            .lang-switch { height: 34px; padding: 2px; border-radius: 10px; }
+            .lang-btn { height: 28px; padding: 0 10px; font-size: 12px; }
+            .header { padding: 62px 0 14px; }
+            .logo { width: 44px; height: 44px; border-radius: 13px; margin-bottom: 10px; }
+            .logo svg { width: 22px; height: 22px; }
+            .header h1 { font-size: clamp(1.45rem, 5.4vw, 1.9rem); }
+            .header p { margin-top: 6px; font-size: 12.5px; line-height: 1.45; }
+            .tabs { display: flex; width: 100%; margin-top: 12px; padding: 4px; gap: 3px; border-radius: 12px; }
             .tab {
                 flex: 1; min-width: 0; justify-content: center;
-                padding: 9px 8px; gap: 6px; font-size: 13px; white-space: nowrap;
+                padding: 8px 6px; gap: 5px; font-size: 12.5px; white-space: nowrap; border-radius: 9px;
             }
-            .tab svg { flex-shrink: 0; }
-            .card { padding: 20px; }
-            .overview-top { padding: 14px; gap: 12px; }
-            .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-            .overview-grid .stat { padding: 12px; min-width: 0; }
-            .score-row { grid-template-columns: 90px 1fr 58px; grid-template-rows: auto auto; gap: 6px 12px; }
-            .score-risk { grid-column: 1 / -1; text-align: center; }
+            .tab svg { flex-shrink: 0; width: 14px; height: 14px; }
+            .progress { margin-bottom: 14px; }
+            .progress-text { margin-top: 6px; font-size: 11.5px; }
             .searchbar {
                 display: grid; grid-template-columns: auto minmax(0, 1fr);
-                gap: 10px; align-items: center; padding: 12px;
+                gap: 8px; align-items: center; padding: 10px; margin-bottom: 14px; border-radius: 14px;
             }
-            .searchbar input[type="text"] { grid-column: 1 / -1; width: 100%; font-size: 16px; }
-            .version-switch { width: auto; margin-left: 0; justify-self: start; }
-            .version-switch .version-btn { flex: none; padding: 8px 14px; }
+            .searchbar input[type="text"] { grid-column: 1 / -1; width: 100%; font-size: 16px; padding: 10px 12px; border-radius: 10px; }
+            .version-switch { width: auto; margin-left: 0; justify-self: start; padding: 3px; }
+            .version-switch .version-btn { flex: none; padding: 7px 12px; font-size: 12.5px; }
             .searchbar .btn-primary {
                 grid-column: 2; width: 100%; justify-content: center;
-                padding: 12px 14px; font-size: 14px; min-height: 44px;
+                padding: 10px 12px; font-size: 13.5px; min-height: 40px; border-radius: 10px;
             }
-            .status { grid-column: 1 / -1; justify-self: center; justify-content: center; }
-            .risk-score-layout { padding: 18px 16px; }
-            .risk-bars-container { width: 100%; }
+            .status { grid-column: 1 / -1; justify-self: center; justify-content: center; padding: 5px 12px; font-size: 12px; }
+            .card { padding: 14px; margin-bottom: 12px; border-radius: 16px; }
+            .card-head { gap: 8px; margin-bottom: 12px; padding-bottom: 10px; }
+            .card-head .h2-icon { width: 28px; height: 28px; border-radius: 8px; font-size: 14px; }
+            .card-head h2 { font-size: 1rem; }
+            .sub-title { margin: 14px 0 8px; font-size: 11.5px; gap: 6px; }
+            .sub-title::before { width: 3px; height: 13px; }
+            .overview-top { padding: 10px 12px; gap: 8px; margin-bottom: 12px; border-radius: 14px; }
+            .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+            .overview-grid .stat { padding: 8px 10px; min-width: 0; border-radius: 10px; }
+            .stat-label { font-size: 10px; letter-spacing: 0.03em; }
+            .stat-value { font-size: 12.5px; gap: 6px; margin-top: 2px; }
+            .stat-value .copy-icon { width: 20px; height: 20px; border-radius: 6px; }
+            .stat-value .copy-icon svg { width: 11px; height: 11px; }
+            .type-chips { gap: 6px; }
+            .chip { padding: 5px 10px; font-size: 11.5px; gap: 5px; }
+            .chip .chip-dot { width: 6px; height: 6px; }
+            .risk-score-layout { padding: 12px; border-radius: 14px; }
+            .risk-bars-container { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; width: 100%; }
+            .risk-bar-item { gap: 5px; }
+            .risk-bar-header { gap: 4px; }
+            .risk-bar-label { font-size: 12.5px; }
+            .risk-bar-value { font-size: 13px; }
+            .risk-bar-track { height: 7px; }
+            .risk-bar-hint { display: none; }
+            .score-list { margin-top: 12px; padding-top: 2px; border-top: 1px solid var(--border); }
+            .score-row { grid-template-columns: 82px minmax(0, 1fr) 30px auto; grid-template-rows: auto; gap: 8px; padding: 7px 0; }
+            .score-name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .score-bar { height: 6px; }
+            .score-num { font-size: 12px; }
+            .score-risk { grid-column: auto; text-align: center; padding: 2px 7px; font-size: 10.5px; line-height: 1.5; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
             .overall-score { flex-direction: column; gap: 16px; padding: 18px 16px; }
             .overall-desc { max-width: 100%; }
-            .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-            .media-item { min-width: 0; }
-            .media-name { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
-            .media-status { flex-shrink: 0; white-space: nowrap; }
-            .flag-chips, .flag-chips.col-4, .flag-chips.col-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-            .flag-chip { padding: 8px 10px; font-size: 12.5px; gap: 6px; }
+            #risk-factors .table-wrap:not(.factor-table) table { font-size: 11.5px; }
+            #risk-factors .table-wrap:not(.factor-table) th,
+            #risk-factors .table-wrap:not(.factor-table) td { padding: 8px 6px; }
+            .type-badge { padding: 2px 7px; font-size: 11px; white-space: nowrap; }
+            .media-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+            .media-item { flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 9px; min-width: 0; border-radius: 10px; }
+            .media-name { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+            .media-status { flex-shrink: 0; font-size: 10.5px; padding: 2px 7px; white-space: nowrap; }
+            .map-container iframe { height: 190px !important; border-radius: 12px; }
+            .flag-chips, .flag-chips.col-4, .flag-chips.col-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+            .flag-chip { padding: 6px 8px; font-size: 11.5px; gap: 4px; border-radius: 8px; }
+            .flag-chip .fvalue { gap: 4px; }
+            .flag-chip .fvalue::before { width: 6px; height: 6px; }
             .table-wrap.factor-table { overflow-x: visible; border: none; border-radius: 0; }
             .factor-table table { display: block; min-width: 0; width: 100%; }
             .factor-table thead { display: none; }
-            .factor-table tbody { display: flex; flex-direction: column; gap: 10px; }
+            .factor-table tbody { display: flex; flex-direction: column; gap: 8px; }
             .factor-table tbody tr {
                 display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-                gap: 10px 8px; padding: 12px; border: 1px solid var(--border);
-                border-radius: 12px; background: var(--surface);
+                gap: 7px 6px; padding: 9px 10px; border: 1px solid var(--border);
+                border-radius: 10px; background: var(--surface);
             }
             .factor-table tbody tr:nth-child(even) td,
             .factor-table tbody tr:hover td { background: transparent; }
             .factor-table td {
-                display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+                display: flex; flex-direction: row; align-items: center; gap: 4px;
                 padding: 0; border: none; text-align: left; background: none;
-                font-size: 12.5px; line-height: 1.4; white-space: nowrap; min-width: 0;
+                font-size: 11px; line-height: 1.4; white-space: nowrap; min-width: 0;
             }
             .factor-table td::before {
                 content: attr(data-label);
-                font-family: var(--font-body); font-size: 10px; font-weight: 700;
-                color: var(--text-3); letter-spacing: 0.03em; white-space: nowrap;
+                font-family: var(--font-body); font-size: 9.5px; font-weight: 700;
+                color: var(--text-3); letter-spacing: 0.02em; white-space: nowrap;
             }
             .factor-table td:first-child {
                 grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start;
-                font-family: var(--font-head); font-size: 14px; font-weight: 700; color: var(--text);
-                padding-bottom: 8px; margin-bottom: 2px; border-bottom: 1px solid var(--border);
+                font-family: var(--font-head); font-size: 12.5px; font-weight: 700; color: var(--text);
+                padding-bottom: 6px; margin-bottom: 0; border-bottom: 1px solid var(--border);
             }
             .factor-table td:first-child::before { display: none; }
             #ip2locationRegion, #ipapiRegion, #ipregistryRegion, #ipqsRegion,
             #scamalyticsRegion, #ipdataRegion, #ipinfoRegion, #ipwhoisRegion, #ippureRegion {
-                flex-direction: row; align-items: center; gap: 2px;
+                flex-direction: row; align-items: center; gap: 3px;
             }
-            .factor-table .fi { margin-right: 4px; }
+            .factor-table .fi { margin-right: 2px; }
+            .factor-table .yn-badge { padding: 1px 5px; font-size: 10px; gap: 2px; }
+            .factor-table .yn-badge .yn-ico { font-size: 8.5px; }
+            .back-top { display: inline-flex; }
         }
         @media (max-width: 520px) {
-            .overview-top { flex-wrap: nowrap; align-items: center; gap: 10px; padding: 14px; }
+            .overview-top { flex-wrap: nowrap; align-items: center; gap: 8px; padding: 10px; }
             .ip-hero { gap: 8px; width: auto; flex: 1; min-width: 0; }
-            .ip-flag { font-size: 30px; }
-            .ip-hero-label { font-size: 11px; letter-spacing: 0.05em; }
+            .ip-flag { font-size: 26px; }
+            .ip-hero-label { font-size: 10.5px; letter-spacing: 0.04em; }
             .ip-hero-value { font-size: clamp(15px, 4.4vw, 1.1rem); gap: 5px; white-space: nowrap; word-break: normal; }
-            .ip-hero-value .copy-icon { width: 24px; height: 24px; }
-            .ip-hero-meta { font-size: 12px; line-height: 1.6; }
-            .ip-hero-meta .copy-icon { width: 20px !important; height: 20px !important; }
+            .ip-hero-value .copy-icon { width: 22px; height: 22px; }
+            .ip-hero-meta { font-size: 11.5px; line-height: 1.5; }
+            .ip-hero-meta .copy-icon { width: 18px !important; height: 18px !important; }
             .ip-hero-meta .sep { margin: 0 3px; }
-            .overview-score-ring { width: 84px; height: 84px; align-self: center; }
-            .overview-score-num { font-size: 22px; }
-            .overview-score-label { font-size: 9px; letter-spacing: 0.02em; margin-top: 2px; }
-            .media-grid { grid-template-columns: 1fr; }
-            .flag-chips, .flag-chips.col-4, .flag-chips.col-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .overview-score-ring { width: 78px; height: 78px; align-self: center; }
+            .overview-score-num { font-size: 20px; }
+            .overview-score-label { font-size: 8.5px; letter-spacing: 0.01em; margin-top: 2px; }
+            .flag-chips, .flag-chips.col-4, .flag-chips.col-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
         @media (max-width: 400px) {
-            .card { padding: 16px; }
-            .tab { padding: 9px 4px; font-size: 12.5px; gap: 4px; }
-            .tab svg { width: 14px; height: 14px; }
-            .overview-top { padding: 12px; gap: 8px; }
-            .ip-hero { gap: 8px; }
-            .ip-flag { font-size: 26px; }
+            .card { padding: 12px; }
+            .tab { padding: 8px 4px; font-size: 12px; gap: 4px; }
+            .tab svg { width: 13px; height: 13px; }
+            .header h1 { font-size: 1.4rem; }
+            .header p { font-size: 12px; }
+            .overview-top { padding: 9px; gap: 7px; }
+            .ip-hero { gap: 7px; }
+            .ip-flag { font-size: 24px; }
             .ip-hero-value { font-size: clamp(13px, 4vw, 1rem); gap: 4px; }
-            .ip-hero-value .copy-icon { width: 22px; height: 22px; }
-            .ip-hero-meta { font-size: 11.5px; }
-            .ip-hero-meta .copy-icon { width: 18px !important; height: 18px !important; }
-            .overview-score-ring { width: 72px; height: 72px; }
-            .overview-score-num { font-size: 19px; }
-            .overview-score-label { font-size: 8px; letter-spacing: 0; margin-top: 1px; }
-            .overview-grid { grid-template-columns: 1fr; }
-            .score-row { grid-template-columns: 76px 1fr 44px; gap: 4px 8px; }
-            .version-switch .version-btn { padding: 8px 12px; }
-            .searchbar .btn-primary { padding: 12px 10px; font-size: 13.5px; }
-            .flag-chip { padding: 7px 10px; font-size: 12px; }
+            .ip-hero-value .copy-icon { width: 20px; height: 20px; }
+            .ip-hero-meta { font-size: 11px; }
+            .ip-hero-meta .copy-icon { width: 17px !important; height: 17px !important; }
+            .overview-score-ring { width: 66px; height: 66px; }
+            .overview-score-num { font-size: 17px; }
+            .overview-score-label { font-size: 7.5px; letter-spacing: 0; margin-top: 1px; }
+            .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+            .overview-grid .stat { padding: 7px 8px; }
+            .stat-value { font-size: 11.5px; gap: 4px; }
+            .stat-value .copy-icon { width: 18px; height: 18px; }
+            .stat-value .copy-icon svg { width: 10px; height: 10px; }
+            .score-row { grid-template-columns: 82px minmax(0, 1fr) 26px auto; gap: 6px; }
+            .score-name { font-size: 11.5px; }
+            .score-risk { font-size: 10px; padding: 2px 6px; }
+            .version-switch .version-btn { padding: 7px 10px; }
+            .searchbar .btn-primary { padding: 10px 10px; font-size: 13px; }
+            .flag-chip { padding: 5px 7px; font-size: 11px; gap: 3px; }
             .kv { padding: 8px 9px; }
             .kv-value { font-size: 11.5px; line-height: 1.45; }
-            .factor-table tbody tr { padding: 10px; gap: 8px 6px; }
-            .factor-table td { font-size: 12px; }
+            .factor-table tbody tr { padding: 8px 9px; gap: 6px 5px; }
+            .factor-table td { font-size: 10.5px; }
+            .factor-table td::before { font-size: 9px; }
+            .factor-table .yn-badge { padding: 1px 4px; font-size: 9.5px; }
+            .map-container iframe { height: 170px !important; }
+            .media-grid { gap: 7px; }
+            .media-item { padding: 7px 8px; }
+            .media-name { font-size: 11px; }
         }
         @media (max-width: 380px) {
             .ip-hero-meta .copy-icon { display: none; }
+            .factor-table tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
         @media (max-width: 350px) {
-            .overview-top { padding: 10px; gap: 6px; }
+            .overview-top { padding: 8px; gap: 6px; }
             .ip-hero { gap: 6px; }
             .ip-flag { font-size: 22px; }
             .ip-hero-value { font-size: 13px; gap: 3px; }
-            .ip-hero-value .copy-icon { width: 20px; height: 20px; }
-            .ip-hero-meta { font-size: 11px; }
-            .overview-score-ring { width: 62px; height: 62px; }
-            .overview-score-num { font-size: 16px; }
-            .overview-score-label { font-size: 7.5px; }
+            .ip-hero-value .copy-icon { width: 18px; height: 18px; }
+            .ip-hero-meta { font-size: 10.5px; }
+            .overview-score-ring { width: 58px; height: 58px; }
+            .overview-score-num { font-size: 15px; }
+            .overview-score-label { font-size: 7px; }
+            .flag-chips, .flag-chips.col-4, .flag-chips.col-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .score-row { grid-template-columns: 78px minmax(0, 1fr) 24px auto; gap: 5px; }
+            .score-name { font-size: 10.5px; }
+            .score-risk { font-size: 9.5px; padding: 2px 5px; }
+            .overview-grid { gap: 6px; }
+            .overview-grid .stat { padding: 6px 7px; }
+            .stat-value { font-size: 11px; gap: 3px; }
+            .stat-value .copy-icon { width: 16px; height: 16px; }
+            .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
     </style>
 </head>
@@ -2236,6 +2317,10 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
     </section>
 </div>
 
+<button class="back-top" id="backTop" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
+</button>
+
 <footer>
     <p class="notice" data-i18n="footer.notice">本站仅提供IP地址查询的功能，不提供其它任何服务，也不与别的网站有任何合作。</p>
     <a href="https://github.com/PIKACHUIM/IPConfigWork" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库">
@@ -2565,10 +2650,14 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
         var map = {
             '低风险': 'risk.low', '中风险': 'risk.medium', '高风险': 'risk.high', '极高风险': 'risk.veryHigh',
             '可疑IP': 'risk.suspicious', '存在风险': 'risk.risky', '建议封禁': 'risk.block',
-            '未知': 'risk.unknown', '查询失败': 'risk.queryFailed'
+            '未知': 'risk.unknown', '查询失败': 'risk.queryFailed',
+            'low': 'risk.low', 'lowmid': 'risk.lowmid', 'medium': 'risk.medium', 'high': 'risk.high',
+            'veryhigh': 'risk.veryHigh', 'very high': 'risk.veryHigh', 'suspicious': 'risk.suspicious',
+            'risky': 'risk.risky', 'block': 'risk.block', 'unknown': 'risk.unknown', 'query failed': 'risk.queryFailed'
         };
-        var str = String(text == null ? '' : text);
-        return map[str] ? t(map[str]) : (str || t('unknown'));
+        var str = String(text == null ? '' : text).trim();
+        var key = map[str] || map[str.toLowerCase()];
+        return key ? t(key) : (str || t('unknown'));
     }
 
     function applyLanguage() {
@@ -4812,6 +4901,19 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
         var targetId = btn.getAttribute('data-copy');
         setupCopyButton(btn, targetId);
     });
+
+    // 移动端返回顶部
+    var backTop = document.getElementById('backTop');
+    if (backTop) {
+        var updateBackTop = function () {
+            backTop.classList.toggle('show', window.scrollY > 480);
+        };
+        window.addEventListener('scroll', updateBackTop, { passive: true });
+        updateBackTop();
+        backTop.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
 
     /* 初始化 */
     // 优先使用已保存的主题设置，否则根据系统暗黑模式偏好自动检测
