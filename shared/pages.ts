@@ -1402,6 +1402,7 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
         .kv-grid.col-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         .kv-grid.col-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
         .kv {
+            position: relative;
             padding: 11px 14px; border-radius: 12px; background: var(--surface-hover);
             border: 1px solid var(--border); min-width: 0; overflow: hidden;
             transition: border-color 0.25s ease, background 0.25s ease;
@@ -1410,7 +1411,13 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
         .kv-label {
             font-size: 10.5px; color: var(--text-3); font-weight: 700;
             text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;
+            padding-right: 26px;
         }
+        .kv .copy-icon {
+            position: absolute; top: 8px; right: 8px;
+            width: 20px; height: 20px; border-radius: 6px;
+        }
+        .kv .copy-icon svg { width: 11px; height: 11px; }
         .kv-value {
             font-family: var(--font-mono); font-size: 13px; color: var(--text);
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -1442,9 +1449,15 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
         @media (max-width: 480px) {
             .kv-grid, .kv-grid.col-2, .kv-grid.col-3,
             .kv-grid.col-4, .kv-grid.col-5, .kv-grid.col-6 {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
             }
-            .kv.span-2, .kv.span-3, .kv.span-4, .kv.span-5, .kv.span-6 { grid-column: auto; }
+            .kv.span-2, .kv.span-3, .kv.span-4, .kv.span-5, .kv.span-6 { grid-column: span 2; }
+            .kv { padding: 9px 10px; }
+            .kv-label { font-size: 10px; margin-bottom: 4px; padding-right: 22px; }
+            .kv-value { font-size: 12px; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+            .kv .copy-icon { width: 18px; height: 18px; top: 6px; right: 6px; }
+            .kv .copy-icon svg { width: 10px; height: 10px; }
         }
 
         /* ===== 属性标记 chips ===== */
@@ -1629,6 +1642,27 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
         .bad { color: var(--red); font-weight: 600; }
         .warn { color: var(--yellow); font-weight: 600; }
         .muted, .failed { color: var(--text-3); }
+
+        /* 是/否 状态徽章（一眼区分高低） */
+        .yn-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 8px; border-radius: 999px; border: 1px solid transparent;
+            font-family: var(--font-body); font-size: 11.5px; font-weight: 700;
+            line-height: 1.4; white-space: nowrap; vertical-align: middle;
+        }
+        .yn-badge .yn-ico { font-size: 10px; line-height: 1; }
+        .yn-badge.yn-bad {
+            color: var(--red); background: rgba(251, 113, 133, 0.14);
+            border-color: rgba(251, 113, 133, 0.38);
+        }
+        .yn-badge.yn-ok {
+            color: var(--green); background: rgba(52, 211, 153, 0.12);
+            border-color: rgba(52, 211, 153, 0.32);
+        }
+        .yn-badge.yn-muted {
+            color: var(--text-3); background: var(--surface-hover);
+            border-color: var(--border);
+        }
 
         /* 地区旗帜 */
         #ip2locationRegion, #ipapiRegion, #ipregistryRegion, #ipqsRegion,
@@ -1832,6 +1866,8 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
             .version-switch .version-btn { padding: 8px 12px; }
             .searchbar .btn-primary { padding: 12px 10px; font-size: 13.5px; }
             .flag-chip { padding: 7px 10px; font-size: 12px; }
+            .kv { padding: 8px 9px; }
+            .kv-value { font-size: 11.5px; line-height: 1.45; }
             .factor-table tbody tr { padding: 10px; gap: 8px 6px; }
             .factor-table td { font-size: 12px; }
         }
@@ -3613,15 +3649,31 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
     }
 
     function fillMultiSourceAttributes(q) {
+        var nativeWrap = document.querySelector('#risk-factors .table-wrap:not(.factor-table)');
+        var nativeSub = nativeWrap ? nativeWrap.previousElementSibling : null;
+        function updateNativeVisibility() {
+            if (!nativeWrap) return;
+            var anyVisible = Array.prototype.some.call(nativeWrap.querySelectorAll('tbody tr'), function (tr) {
+                return tr.style.display !== 'none';
+            });
+            nativeWrap.style.display = anyVisible ? '' : 'none';
+            if (nativeSub && nativeSub.classList.contains('sub-title')) {
+                nativeSub.style.display = anyVisible ? '' : 'none';
+            }
+        }
         if (!q) {
             console.warn('[原生检测] 数据源q为空');
-            // 全部显示为查询失败
+            // 全部隐藏查询失败的行
             setText(document.getElementById('ipinfoUsageType'), t('queryFailed'), 'failed');
             setText(document.getElementById('ipinfoCompanyType'), t('queryFailed'), 'failed');
             setText(document.getElementById('ipregistryUsageType'), t('queryFailed'), 'failed');
             setText(document.getElementById('ipregistryCompanyType'), t('queryFailed'), 'failed');
             setText(document.getElementById('ipapiUsageType'), t('queryFailed'), 'failed');
             setText(document.getElementById('ipapiCompanyType'), t('queryFailed'), 'failed');
+            if (nativeWrap) {
+                nativeWrap.querySelectorAll('tbody tr').forEach(function (tr) { tr.style.display = 'none'; });
+            }
+            updateNativeVisibility();
             return;
         }
         
@@ -3644,10 +3696,12 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
         }
         
         var setPair = function (usageEl, companyEl, item, sourceName) {
+            var row = usageEl && usageEl.closest ? usageEl.closest('tr') : null;
             if (!item) {
                 console.warn('[原生检测] ' + sourceName + ' item为空');
                 if (usageEl) setText(usageEl, t('queryFailed'), 'failed');
                 if (companyEl) setText(companyEl, t('queryFailed'), 'failed');
+                if (row) row.style.display = 'none';
                 return;
             }
             
@@ -3685,17 +3739,40 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
                     companyEl.innerHTML = '<span class="type-badge type-unknown">' + escapeHtml(company) + '</span>';
                 }
             }
+            var usageKnown = (item.usageType && item.usageType !== '未知' && item.usageType !== 'Unknown') || item.usageTypeRaw;
+            var companyKnown = (item.companyType && item.companyType !== '未知' && item.companyType !== 'Unknown') || item.companyTypeRaw;
+            if (row) row.style.display = (usageKnown || companyKnown) ? '' : 'none';
         };
         
         setPair(document.getElementById('ipinfoUsageType'), document.getElementById('ipinfoCompanyType'), q.ipinfo, 'IPinfo');
         setPair(document.getElementById('ipregistryUsageType'), document.getElementById('ipregistryCompanyType'), q.ipregistry, 'ipregistry');
         setPair(document.getElementById('ipapiUsageType'), document.getElementById('ipapiCompanyType'), q.ipapi, 'ipapi');
+        updateNativeVisibility();
     }
 
     function fillMultiSourceScores(q) {
-        if (!q) return;
-        var validScores = [];
+        var list = document.querySelector('.score-list');
         var rows = document.querySelectorAll('.score-row');
+        function updateScoreVisibility() {
+            if (!list) return;
+            var anyVisible = false;
+            var lastVisible = null;
+            rows.forEach(function (r) {
+                r.style.borderBottom = '';
+                if (r.style.display !== 'none') {
+                    anyVisible = true;
+                    lastVisible = r;
+                }
+            });
+            if (lastVisible) lastVisible.style.borderBottom = 'none';
+            list.style.display = anyVisible ? '' : 'none';
+        }
+        if (!q) {
+            rows.forEach(function (row) { row.style.display = 'none'; });
+            updateScoreVisibility();
+            return;
+        }
+        var validScores = [];
         rows.forEach(function (row) {
             var prefix = row.getAttribute('data-source');
             var item = q[prefix];
@@ -3711,32 +3788,35 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
                 var notCfg = errMsg && errMsg.indexOf('未配置') !== -1;
                 riskEl.textContent = notCfg ? t('notConfigured') : t('queryFailed');
                 riskEl.className = 'score-risk muted';
+                row.style.display = 'none';
                 return;
             }
             var scoreStr = item.score != null ? String(item.score) : null;
             // 后端各源返回的是「风险分」（0-100，越高越危险），这里反转为「安全分」（越高越安全）
             var riskNum = scoreStr == null ? NaN : parseFloat(scoreStr.replace('%', ''));
             var num = isNaN(riskNum) ? NaN : Math.min(100, Math.max(0, 100 - riskNum));
-            numEl.textContent = isNaN(num) ? t('unknown') : String(Math.round(num));
-            var pct = isNaN(num) ? 0 : num;
+            if (isNaN(num)) {
+                row.style.display = 'none';
+                return;
+            }
+            row.style.display = '';
+            numEl.textContent = String(Math.round(num));
+            var pct = num;
             barEl.style.width = pct + '%';
             var cls = 'na';
-            if (!isNaN(num)) {
-                validScores.push(num);
-                if (num >= 90) cls = 'low';
-                else if (num >= 60) cls = 'mid';
-                else cls = 'high';
-            }
+            validScores.push(num);
+            if (num >= 90) cls = 'low';
+            else if (num >= 60) cls = 'mid';
+            else cls = 'high';
             barEl.className = 'score-bar-fill ' + cls;
             riskEl.textContent = riskI18n(item.risk);
             var rcls = 'muted';
-            if (!isNaN(num)) {
-                if (num >= 90) rcls = 'ok';
-                else if (num >= 60) rcls = 'warn';
-                else rcls = 'bad';
-            }
+            if (num >= 90) rcls = 'ok';
+            else if (num >= 60) rcls = 'warn';
+            else rcls = 'bad';
             riskEl.className = 'score-risk ' + rcls;
         });
+        updateScoreVisibility();
 
         var overallScoreEl = document.getElementById('overallScore');
         var overallLevelEl = document.getElementById('overallLevel');
@@ -3808,8 +3888,22 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
             var normalized = text.replace(/^[^A-Za-z0-9\u4e00-\u9fff]+/, '').trim();
             return normalized !== '' && invalidTexts.indexOf(normalized) === -1;
         }
-        var yn = yesNo;
+        function ynBadgeHtml(val) {
+            if (val === true || val === 'true') {
+                return '<span class="yn-badge yn-bad"><span class="yn-ico">!</span>' + escapeHtml(t('yes')) + '</span>';
+            }
+            if (val === false || val === 'false') {
+                return '<span class="yn-badge yn-ok"><span class="yn-ico">\u2713</span>' + escapeHtml(t('no')) + '</span>';
+            }
+            return '<span class="yn-badge yn-muted"><span class="yn-ico">\u2013</span>' + escapeHtml(t('unknown')) + '</span>';
+        }
         var set = function (id, text, cls) { setText(document.getElementById(id), text, cls); };
+        var setYN = function (id, val) {
+            var cell = document.getElementById(id);
+            if (!cell) return;
+            cell.className = '';
+            cell.innerHTML = ynBadgeHtml(val);
+        };
         function fillRow(prefix, item) {
             var row = getRow(prefix);
             if (!item) {
@@ -3824,13 +3918,12 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
                     regionCell.textContent = item.countryCode ? String(item.countryCode) : t('unknown');
                 }
             }
-            var p = yn(item.proxy), v = yn(item.vpn), tt = yn(item.tor), d = yn(item.datacenter || item.server), a = yn(item.abuser), r = yn(item.robot);
-            set(prefix + 'Proxy', p.t, p.c);
-            set(prefix + 'VPN', v.t, v.c);
-            set(prefix + 'Tor', tt.t, tt.c);
-            set(prefix + 'DC', d.t, d.c);
-            set(prefix + 'Abuser', a.t, a.c);
-            set(prefix + 'Robot', r.t, r.c);
+            setYN(prefix + 'Proxy', item.proxy);
+            setYN(prefix + 'VPN', item.vpn);
+            setYN(prefix + 'Tor', item.tor);
+            setYN(prefix + 'DC', item.datacenter || item.server);
+            setYN(prefix + 'Abuser', item.abuser);
+            setYN(prefix + 'Robot', item.robot);
             if (row) {
                 var cells = row.querySelectorAll('td');
                 var meaningful = false;
@@ -4140,6 +4233,8 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
         setText(els.abusePhone, mdAbuse.phone || t('unknown'));
         setText(els.abuseAddress, mdAbuse.address || t('unknown'));
         setText(els.abuseNetwork, mdDC.network || mdAsn.route || t('unknown'));
+        initKvCopyButtons();
+        refreshKvVisibility();
         try { fillMultiSourceAttributes(mergedQuality); } catch (e) { console.warn('fillMultiSourceAttributes:', e); }
 
         updateProgress(t('progress.scoring'));
@@ -4155,6 +4250,7 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
         // 计算综合评分
         updateProgress(t('progress.calculating'));
         calculateOverallScore(mergedQuality, mergedDetail, isDC, isVPN, isProxy, isTor, ipFetchFailed);
+        refreshKvVisibility();
 
         updateProgress(t('progress.done'), totalSteps - currentProgress);
         if (els.status) {
@@ -4577,41 +4673,139 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
     }
 
     // 通用复制功能
+    var PLACEHOLDER_VALUES = ['', '--', '—', '-', '未知', 'Unknown', 'N/A', '失败', '查询失败', '未配置', 'Failed', 'Query failed', 'Not configured'];
+    function isPlaceholderText(text) {
+        var s = (text == null ? '' : String(text)).trim();
+        if (!s) return true;
+        var lower = s.toLowerCase();
+        for (var i = 0; i < PLACEHOLDER_VALUES.length; i++) {
+            if (lower === PLACEHOLDER_VALUES[i].toLowerCase()) return true;
+        }
+        return false;
+    }
+    function getCopyText(targetEl) {
+        if (!targetEl) return '';
+        var link = targetEl.querySelector ? targetEl.querySelector('a[href]') : null;
+        if (link) {
+            var linkText = (targetEl.textContent || '').trim();
+            if (linkText.length <= 8) return link.getAttribute('href') || linkText;
+        }
+        return (targetEl.textContent || '').trim();
+    }
+    function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text);
+        }
+        return new Promise(function (resolve, reject) {
+            try {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                var ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (ok) resolve(); else reject(new Error('copy failed'));
+            } catch (e) { reject(e); }
+        });
+    }
+    function flashCopied(btn) {
+        if (!btn) return;
+        var originalHTML = btn.getAttribute('data-original-html');
+        if (!originalHTML) {
+            originalHTML = btn.innerHTML;
+            btn.setAttribute('data-original-html', originalHTML);
+        }
+        btn.classList.add('copied');
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(function () {
+            btn.classList.remove('copied');
+            btn.innerHTML = originalHTML;
+        }, 1600);
+    }
     function setupCopyButton(btn, targetId) {
         btn.addEventListener('click', function () {
             var targetEl = document.getElementById(targetId);
             if (!targetEl) return;
-            var text = (targetEl.textContent || '').trim();
-            if (!text || text === '--') return;
-            
-            navigator.clipboard.writeText(text).then(function () {
-                btn.classList.add('copied');
-                // 显示对勾图标
-                var originalHTML = btn.innerHTML;
-                btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-                
-                setTimeout(function () {
-                    btn.classList.remove('copied');
-                    btn.innerHTML = originalHTML;
-                }, 1600);
+            var text = getCopyText(targetEl);
+            if (isPlaceholderText(text)) return;
+            copyTextToClipboard(text).then(function () {
+                flashCopied(btn);
             }).catch(function () {});
         });
+    }
+
+    function initKvCopyButtons() {
+        var copySvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        document.querySelectorAll('#network .kv, #ip-detail .kv').forEach(function (kv) {
+            if (kv.querySelector('.kv-copy')) return;
+            var valueEl = kv.querySelector('.kv-value');
+            if (!valueEl || !valueEl.id) return;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'copy-icon kv-copy';
+            btn.title = '复制';
+            btn.setAttribute('aria-label', '复制');
+            btn.innerHTML = copySvg;
+            kv.appendChild(btn);
+            setupCopyButton(btn, valueEl.id);
+        });
+    }
+
+    function refreshKvVisibility() {
+        function updateSection() {
+            ['#network', '#ip-detail'].forEach(function (secSel) {
+                var section = document.querySelector(secSel);
+                if (!section) return;
+                section.querySelectorAll('.kv-grid').forEach(function (grid) {
+                    var visible = 0;
+                    Array.prototype.forEach.call(grid.children, function (kv) {
+                        if (!kv.classList || !kv.classList.contains('kv')) return;
+                        var valEl = kv.querySelector('.kv-value');
+                        var txt = valEl ? (valEl.textContent || '').trim() : '';
+                        var hide = !valEl || isPlaceholderText(txt);
+                        kv.style.display = hide ? 'none' : '';
+                        var btn = kv.querySelector('.kv-copy');
+                        if (btn) btn.style.display = hide ? 'none' : '';
+                        if (!hide) visible++;
+                    });
+                    grid.style.display = visible > 0 ? '' : 'none';
+                    var prev = grid.previousElementSibling;
+                    if (prev && prev.classList.contains('sub-title')) {
+                        prev.style.display = visible > 0 ? '' : 'none';
+                    }
+                });
+                if (secSel === '#network') {
+                    var netGrid = section.querySelector('.kv-grid');
+                    section.style.display = (netGrid && netGrid.style.display !== 'none') ? '' : 'none';
+                } else {
+                    var any = false;
+                    section.querySelectorAll('.kv-grid').forEach(function (g) {
+                        if (g.style.display !== 'none') any = true;
+                    });
+                    var chips = section.querySelector('.flag-chips');
+                    if (chips && chips.style.display !== 'none') any = true;
+                    section.style.display = any ? '' : 'none';
+                }
+            });
+        }
+        updateSection();
     }
 
     // IP复制按钮
     els.copyIp.addEventListener('click', function () {
         var text = (els.ip.textContent || '').trim();
-        if (!text || text === '--') return;
-        navigator.clipboard.writeText(text).then(function () {
-            els.copyIp.classList.add('copied');
-            var originalHTML = els.copyIp.innerHTML;
-            els.copyIp.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-            setTimeout(function () {
-                els.copyIp.classList.remove('copied');
-                els.copyIp.innerHTML = originalHTML;
-            }, 1600);
+        if (isPlaceholderText(text)) return;
+        copyTextToClipboard(text).then(function () {
+            flashCopied(els.copyIp);
         }).catch(function () {});
     });
+
+    initKvCopyButtons();
+    refreshKvVisibility();
 
     // 绑定所有data-copy按钮
     document.querySelectorAll('[data-copy]').forEach(function (btn) {
