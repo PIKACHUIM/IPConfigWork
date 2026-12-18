@@ -991,8 +991,8 @@
                 </tbody>
             </table>
         </div>
-        <div class="sub-title" data-i18n="th.riskFactorMatrix">风险因子矩阵</div>
-        <div class="table-wrap factor-table">
+        <div class="sub-title" data-i18n="th.riskFactorMatrix" style="display:none">风险因子矩阵</div>
+        <div class="table-wrap factor-table" style="display:none">
             <table>
                 <thead><tr><th data-i18n="th.source">数据源</th><th data-i18n="th.region">地区</th><th data-i18n="th.proxy">代理</th><th data-i18n="th.vpn">VPN</th><th data-i18n="th.tor">Tor</th><th data-i18n="th.server">服务器</th><th data-i18n="th.abuse2">滥用</th><th data-i18n="th.robot">机器人</th></tr></thead>
                 <tbody>
@@ -2681,23 +2681,50 @@
     }
 
     function fillMultiSourceFactors(q) {
-        if (!q) return;
+        var wrap = document.querySelector('.table-wrap.factor-table');
+        var subTitle = wrap ? wrap.previousElementSibling : null;
+        function updateFactorVisibility() {
+            if (!wrap) return;
+            var anyVisible = Array.prototype.some.call(wrap.querySelectorAll('tbody tr'), function (tr) {
+                return tr.style.display !== 'none';
+            });
+            wrap.style.display = anyVisible ? '' : 'none';
+            if (subTitle && subTitle.classList.contains('sub-title')) {
+                subTitle.style.display = anyVisible ? '' : 'none';
+            }
+        }
+        function getRow(prefix) {
+            var cell = document.getElementById(prefix + 'Region');
+            return cell ? cell.closest('tr') : null;
+        }
+        if (!q) {
+            if (wrap) {
+                wrap.querySelectorAll('tbody tr').forEach(function (tr) { tr.style.display = 'none'; });
+            }
+            updateFactorVisibility();
+            return;
+        }
+        var invalidTexts = [
+            t('unknown'), t('queryFailed'), t('notConfigured'),
+            '未知', '失败', '未配置', '查询失败',
+            'Unknown', 'Failed', 'Not configured', 'Query failed',
+            '--'
+        ];
+        function isMeaningfulCell(td) {
+            var text = (td.textContent || '').trim();
+            if (!text) return false;
+            var normalized = text.replace(/^[^A-Za-z0-9\u4e00-\u9fff]+/, '').trim();
+            return normalized !== '' && invalidTexts.indexOf(normalized) === -1;
+        }
         var yn = yesNo;
         var set = function (id, text, cls) { setText(document.getElementById(id), text, cls); };
         function fillRow(prefix, item) {
-            var regionCell = document.getElementById(prefix + 'Region');
+            var row = getRow(prefix);
             if (!item) {
-                var errMsg = q.errors && q.errors[prefix];
-                var label = (errMsg && errMsg.indexOf('未配置') !== -1) ? t('notConfigured') : t('queryFailed');
-                if (regionCell) { regionCell.textContent = label; regionCell.className = 'failed'; }
-                set(prefix + 'Proxy', label, 'failed');
-                set(prefix + 'VPN', label, 'failed');
-                set(prefix + 'Tor', label, 'failed');
-                set(prefix + 'DC', label, 'failed');
-                set(prefix + 'Abuser', label, 'failed');
-                set(prefix + 'Robot', label, 'failed');
+                if (row) row.style.display = 'none';
                 return;
             }
+            var regionCell = document.getElementById(prefix + 'Region');
             if (regionCell) {
                 try {
                     regionCell.innerHTML = item.countryCode ? getFlagIconHTML(item.countryCode) : '🌍 ' + t('unknown');
@@ -2712,6 +2739,14 @@
             set(prefix + 'DC', d.t, d.c);
             set(prefix + 'Abuser', a.t, a.c);
             set(prefix + 'Robot', r.t, r.c);
+            if (row) {
+                var cells = row.querySelectorAll('td');
+                var meaningful = false;
+                for (var i = 1; i < cells.length; i++) {
+                    if (isMeaningfulCell(cells[i])) { meaningful = true; break; }
+                }
+                row.style.display = meaningful ? '' : 'none';
+            }
         }
         var sources = ['ip2location', 'ipapi', 'ipregistry', 'ipqs', 'scamalytics', 'ipdata', 'ipinfo', 'ipwhois', 'ippure'];
         sources.forEach(function (prefix) {
@@ -2719,14 +2754,11 @@
                 fillRow(prefix, q[prefix]);
             } catch (e) {
                 console.warn('fillRow 失败:', prefix, e);
-                set(prefix + 'Proxy', t('queryFailed'), 'failed');
-                set(prefix + 'VPN', t('queryFailed'), 'failed');
-                set(prefix + 'Tor', t('queryFailed'), 'failed');
-                set(prefix + 'DC', t('queryFailed'), 'failed');
-                set(prefix + 'Abuser', t('queryFailed'), 'failed');
-                set(prefix + 'Robot', t('queryFailed'), 'failed');
+                var row = getRow(prefix);
+                if (row) row.style.display = 'none';
             }
         });
+        updateFactorVisibility();
     }
 
     function updateMapDisplay(lat, lon) {
