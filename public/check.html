@@ -255,7 +255,7 @@
         .overview-score-ring {
             position: relative; width: 110px; height: 110px; flex-shrink: 0;
         }
-        .overview-score-ring svg { transform: rotate(-90deg); }
+        .overview-score-ring svg { transform: rotate(-90deg); width: 100%; height: 100%; display: block; }
         .overview-score-ring .ring-bg {
             fill: none; stroke: var(--border); stroke-width: 8;
         }
@@ -273,10 +273,14 @@
         }
         .overview-score-num {
             font-size: 28px; font-weight: 700; line-height: 1;
-            background: linear-gradient(135deg, var(--accent), #6366F1);
-            -webkit-background-clip: text; background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--accent);
+            transition: color 0.4s ease;
         }
+        .overview-score-ring.score-excellent .overview-score-num { color: #34D399; }
+        .overview-score-ring.score-good .overview-score-num { color: #38BDF8; }
+        .overview-score-ring.score-fair .overview-score-num { color: #FBBF24; }
+        .overview-score-ring.score-poor .overview-score-num { color: #FB7185; }
+        .overview-score-ring.score-bad .overview-score-num { color: #DC2626; }
         .overview-score-label {
             font-size: 10px; color: var(--text-3); text-transform: uppercase;
             letter-spacing: 0.06em; margin-top: 4px; font-weight: 600;
@@ -683,10 +687,9 @@
             }
             .tab svg { flex-shrink: 0; }
             .card { padding: 20px; }
-            .overview-top { padding: 16px; gap: 16px; }
+            .overview-top { padding: 14px; gap: 12px; }
             .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
             .overview-grid .stat { padding: 12px; min-width: 0; }
-            .overview-score-ring { align-self: center; }
             .score-row { grid-template-columns: 90px 1fr 58px; grid-template-rows: auto auto; gap: 6px 12px; }
             .score-risk { grid-column: 1 / -1; text-align: center; }
             .searchbar {
@@ -745,10 +748,18 @@
             .factor-table .fi { margin-right: 4px; }
         }
         @media (max-width: 520px) {
-            .overview-top { flex-direction: column; align-items: stretch; }
-            .overview-score-ring { align-self: center; }
-            .ip-hero { width: 100%; }
-            .ip-hero-value { font-size: 1.35rem; }
+            .overview-top { flex-wrap: nowrap; align-items: center; gap: 10px; padding: 14px; }
+            .ip-hero { gap: 8px; width: auto; flex: 1; min-width: 0; }
+            .ip-flag { font-size: 30px; }
+            .ip-hero-label { font-size: 11px; letter-spacing: 0.05em; }
+            .ip-hero-value { font-size: clamp(15px, 4.4vw, 1.1rem); gap: 5px; white-space: nowrap; word-break: normal; }
+            .ip-hero-value .copy-icon { width: 24px; height: 24px; }
+            .ip-hero-meta { font-size: 12px; line-height: 1.6; }
+            .ip-hero-meta .copy-icon { width: 20px !important; height: 20px !important; }
+            .ip-hero-meta .sep { margin: 0 3px; }
+            .overview-score-ring { width: 84px; height: 84px; align-self: center; }
+            .overview-score-num { font-size: 22px; }
+            .overview-score-label { font-size: 9px; letter-spacing: 0.02em; margin-top: 2px; }
             .media-grid { grid-template-columns: 1fr; }
             .flag-chips, .flag-chips.col-4, .flag-chips.col-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
@@ -756,6 +767,16 @@
             .card { padding: 16px; }
             .tab { padding: 9px 4px; font-size: 12.5px; gap: 4px; }
             .tab svg { width: 14px; height: 14px; }
+            .overview-top { padding: 12px; gap: 8px; }
+            .ip-hero { gap: 8px; }
+            .ip-flag { font-size: 26px; }
+            .ip-hero-value { font-size: clamp(13px, 4vw, 1rem); gap: 4px; }
+            .ip-hero-value .copy-icon { width: 22px; height: 22px; }
+            .ip-hero-meta { font-size: 11.5px; }
+            .ip-hero-meta .copy-icon { width: 18px !important; height: 18px !important; }
+            .overview-score-ring { width: 72px; height: 72px; }
+            .overview-score-num { font-size: 19px; }
+            .overview-score-label { font-size: 8px; letter-spacing: 0; margin-top: 1px; }
             .overview-grid { grid-template-columns: 1fr; }
             .score-row { grid-template-columns: 76px 1fr 44px; gap: 4px 8px; }
             .version-switch .version-btn { padding: 8px 12px; }
@@ -763,6 +784,20 @@
             .flag-chip { padding: 7px 10px; font-size: 12px; }
             .factor-table tbody tr { padding: 10px; gap: 8px 6px; }
             .factor-table td { font-size: 12px; }
+        }
+        @media (max-width: 380px) {
+            .ip-hero-meta .copy-icon { display: none; }
+        }
+        @media (max-width: 350px) {
+            .overview-top { padding: 10px; gap: 6px; }
+            .ip-hero { gap: 6px; }
+            .ip-flag { font-size: 22px; }
+            .ip-hero-value { font-size: 13px; gap: 3px; }
+            .ip-hero-value .copy-icon { width: 20px; height: 20px; }
+            .ip-hero-meta { font-size: 11px; }
+            .overview-score-ring { width: 62px; height: 62px; }
+            .overview-score-num { font-size: 16px; }
+            .overview-score-label { font-size: 7.5px; }
         }
     </style>
 </head>
@@ -845,7 +880,7 @@
                     </div>
                 </div>
             </div>
-            <div class="overview-score-ring">
+            <div class="overview-score-ring" id="overviewScoreBox">
                 <svg width="110" height="110" viewBox="0 0 110 110">
                     <circle class="ring-bg" cx="55" cy="55" r="48" stroke-dasharray="301.59" stroke-dashoffset="0"/>
                     <circle class="ring-fg" id="overviewScoreRing" cx="55" cy="55" r="48" stroke-dasharray="301.59" stroke-dashoffset="301.59"/>
@@ -1515,6 +1550,13 @@
     }
     function escapeHtml(str) {
         return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function scoreTier(score) {
+        if (score >= 90) return 'excellent';
+        if (score >= 75) return 'good';
+        if (score >= 60) return 'fair';
+        if (score >= 40) return 'poor';
+        return 'bad';
     }
 
     var selectedVersion = 4;
@@ -3090,17 +3132,7 @@
             barEl.classList.remove('score-excellent', 'score-good', 'score-fair', 'score-poor', 'score-bad');
             
             // 根据分数添加对应样式
-            if (score >= 80) {
-                barEl.classList.add('score-excellent');
-            } else if (score >= 60) {
-                barEl.classList.add('score-good');
-            } else if (score >= 40) {
-                barEl.classList.add('score-fair');
-            } else if (score >= 20) {
-                barEl.classList.add('score-poor');
-            } else {
-                barEl.classList.add('score-bad');
-            }
+            barEl.classList.add('score-' + scoreTier(score));
         }
     }
     
@@ -3430,51 +3462,33 @@
             overviewScoreNum.textContent = finalScore;
         }
         
+        var tier = scoreTier(finalScore);
+        
+        var overviewScoreBox = document.getElementById('overviewScoreBox');
+        if (overviewScoreBox) {
+            overviewScoreBox.className = 'overview-score-ring score-' + tier;
+        }
+        
         if (overviewScoreRing) {
             var circumference2 = 301.59;  // 2 * π * 48
             var offset2 = circumference2 - (finalScore / 100) * circumference2;
             overviewScoreRing.style.strokeDashoffset = offset2;
-            
-            // 移除旧的评分等级样式
-            overviewScoreRing.classList.remove('score-excellent', 'score-good', 'score-fair', 'score-poor', 'score-bad');
-            
-            // 根据分数添加对应样式
-            if (finalScore >= 80) {
-                overviewScoreRing.classList.add('score-excellent');
-            } else if (finalScore >= 60) {
-                overviewScoreRing.classList.add('score-good');
-            } else if (finalScore >= 40) {
-                overviewScoreRing.classList.add('score-fair');
-            } else if (finalScore >= 20) {
-                overviewScoreRing.classList.add('score-poor');
-            } else {
-                overviewScoreRing.classList.add('score-bad');
-            }
+            overviewScoreRing.setAttribute('class', 'ring-fg score-' + tier);
         }
         
         // 更新等级文字
         var overallLevelEl = document.getElementById('overallLevel');
         if (overallLevelEl) {
-            var level = '', levelClass = '';
-            if (finalScore >= 80) {
-                level = t('level.excellent');  // 优秀
-                levelClass = 'ok';
-            } else if (finalScore >= 60) {
-                level = t('level.good');       // 良好
-                levelClass = 'ok';
-            } else if (finalScore >= 40) {
-                level = t('level.fair');       // 一般
-                levelClass = 'warn';
-            } else if (finalScore >= 20) {
-                level = t('level.poor');       // 较差
-                levelClass = 'bad';
-            } else {
-                level = t('level.bad');        // 极差
-                levelClass = 'bad';
-            }
-            
-            overallLevelEl.textContent = level;
-            overallLevelEl.className = 'overall-level ' + levelClass;
+            var levelMap = {
+                excellent: ['level.excellent', 'ok'],
+                good: ['level.good', 'ok'],
+                fair: ['level.fair', 'warn'],
+                poor: ['level.poor', 'bad'],
+                bad: ['level.bad', 'bad']
+            };
+            var lv = levelMap[tier] || levelMap.bad;
+            overallLevelEl.textContent = t(lv[0]);
+            overallLevelEl.className = 'overall-level ' + lv[1];
         }
         
         // 调试信息（开发环境可用）
