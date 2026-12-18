@@ -377,7 +377,6 @@
         @media (max-width: 1024px) {
             .kv-grid.col-6, .kv-grid.col-5 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
             .kv.span-5, .kv.span-6 { grid-column: span 4; }
-            .flag-chips.col-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         }
         @media (max-width: 760px) {
             .kv-grid, .kv-grid.col-2, .kv-grid.col-3,
@@ -385,9 +384,6 @@
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
             .kv.span-2, .kv.span-3, .kv.span-4, .kv.span-5, .kv.span-6 { grid-column: span 2; }
-            .flag-chips, .flag-chips.col-4, .flag-chips.col-5 {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-            }
         }
         @media (max-width: 480px) {
             .kv-grid, .kv-grid.col-2, .kv-grid.col-3,
@@ -395,10 +391,6 @@
                 grid-template-columns: 1fr;
             }
             .kv.span-2, .kv.span-3, .kv.span-4, .kv.span-5, .kv.span-6 { grid-column: auto; }
-            .flag-chips, .flag-chips.col-4, .flag-chips.col-5 {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-            .flag-chip { padding: 8px 10px; font-size: 12.5px; gap: 6px; }
         }
 
         /* ===== 属性标记 chips ===== */
@@ -412,12 +404,12 @@
             display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
             padding: 9px 14px; border-radius: 10px;
             border: 1px solid var(--border); background: var(--surface);
-            font-size: 13px; color: var(--text-2); min-width: 0;
+            font-size: 13px; color: var(--text-2); min-width: 0; white-space: nowrap;
             transition: border-color 0.25s ease;
         }
         .flag-chip:hover { border-color: var(--border-strong); }
-        .flag-chip .flabel { color: var(--text-2); }
-        .flag-chip .fvalue { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
+        .flag-chip .flabel { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .flag-chip .fvalue { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
         .flag-chip .fvalue::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); flex-shrink: 0; }
         .flag-chip .fvalue.ok { color: var(--green); }
         .flag-chip .fvalue.ok::before { background: var(--green); box-shadow: 0 0 8px rgba(52, 211, 153, 0.6); }
@@ -473,24 +465,13 @@
             max-width: 360px;
         }
 
-        /* ===== 风险评分布局（左侧环形图 + 右侧4个条形图） ===== */
+        /* ===== 风险评分布局（4个维度条形图） ===== */
         .risk-score-layout {
-            display: flex; gap: 40px; align-items: flex-start;
             padding: 24px; border-radius: 16px;
             background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(99, 102, 241, 0.05));
             border: 1px solid var(--border);
         }
-        
-        /* 左侧环形图容器 */
-        .risk-ring-container {
-            display: flex; flex-direction: column; align-items: center; gap: 16px;
-            flex-shrink: 0;
-        }
-        .risk-ring-meta {
-            display: flex; flex-direction: column; gap: 8px; align-items: center;
-            text-align: center; max-width: 200px;
-        }
-        
+
         /* 右侧条形图容器 */
         .risk-bars-container {
             flex: 1; display: flex; flex-direction: column; gap: 20px;
@@ -720,9 +701,7 @@
                 padding: 12px 14px; font-size: 14px; min-height: 44px;
             }
             .status { grid-column: 1 / -1; justify-self: center; justify-content: center; }
-            .risk-score-layout { flex-direction: column; gap: 24px; padding: 18px 16px; }
-            .risk-ring-container { width: 100%; }
-            .risk-ring-meta { max-width: 100%; }
+            .risk-score-layout { padding: 18px 16px; }
             .risk-bars-container { width: 100%; }
             .overall-score { flex-direction: column; gap: 16px; padding: 18px 16px; }
             .overall-desc { max-width: 100%; }
@@ -730,11 +709,40 @@
             .media-item { min-width: 0; }
             .media-name { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
             .media-status { flex-shrink: 0; white-space: nowrap; }
-            .table-wrap.factor-table { overflow-x: visible; }
-            .factor-table table { min-width: 0; width: 100%; }
-            .factor-table th, .factor-table td { padding: 8px 3px; font-size: 11px; line-height: 1.35; }
-            .factor-table th { font-size: 10.5px; letter-spacing: 0; }
-            .factor-table th:first-child, .factor-table td:first-child { padding-left: 6px; }
+            .flag-chips, .flag-chips.col-4, .flag-chips.col-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+            .flag-chip { padding: 8px 10px; font-size: 12.5px; gap: 6px; }
+            .table-wrap.factor-table { overflow-x: visible; border: none; border-radius: 0; }
+            .factor-table table { display: block; min-width: 0; width: 100%; }
+            .factor-table thead { display: none; }
+            .factor-table tbody { display: flex; flex-direction: column; gap: 10px; }
+            .factor-table tbody tr {
+                display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 10px 8px; padding: 12px; border: 1px solid var(--border);
+                border-radius: 12px; background: var(--surface);
+            }
+            .factor-table tbody tr:nth-child(even) td,
+            .factor-table tbody tr:hover td { background: transparent; }
+            .factor-table td {
+                display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+                padding: 0; border: none; text-align: left; background: none;
+                font-size: 12.5px; line-height: 1.4; white-space: nowrap; min-width: 0;
+            }
+            .factor-table td::before {
+                content: attr(data-label);
+                font-family: var(--font-body); font-size: 10px; font-weight: 700;
+                color: var(--text-3); letter-spacing: 0.03em; white-space: nowrap;
+            }
+            .factor-table td:first-child {
+                grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start;
+                font-family: var(--font-head); font-size: 14px; font-weight: 700; color: var(--text);
+                padding-bottom: 8px; margin-bottom: 2px; border-bottom: 1px solid var(--border);
+            }
+            .factor-table td:first-child::before { display: none; }
+            #ip2locationRegion, #ipapiRegion, #ipregistryRegion, #ipqsRegion,
+            #scamalyticsRegion, #ipdataRegion, #ipinfoRegion, #ipwhoisRegion, #ippureRegion {
+                flex-direction: row; align-items: center; gap: 2px;
+            }
+            .factor-table .fi { margin-right: 4px; }
         }
         @media (max-width: 520px) {
             .overview-top { flex-direction: column; align-items: stretch; }
@@ -742,18 +750,19 @@
             .ip-hero { width: 100%; }
             .ip-hero-value { font-size: 1.35rem; }
             .media-grid { grid-template-columns: 1fr; }
+            .flag-chips, .flag-chips.col-4, .flag-chips.col-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 400px) {
             .card { padding: 16px; }
             .tab { padding: 9px 4px; font-size: 12.5px; gap: 4px; }
             .tab svg { width: 14px; height: 14px; }
             .overview-grid { grid-template-columns: 1fr; }
-            .flag-chips, .flag-chips.col-4, .flag-chips.col-5 { grid-template-columns: 1fr; }
             .score-row { grid-template-columns: 76px 1fr 44px; gap: 4px 8px; }
             .version-switch .version-btn { padding: 8px 12px; }
             .searchbar .btn-primary { padding: 12px 10px; font-size: 13.5px; }
-            .factor-table th, .factor-table td { padding: 7px 2px; font-size: 10px; }
-            .factor-table th { font-size: 10px; }
+            .flag-chip { padding: 7px 10px; font-size: 12px; }
+            .factor-table tbody tr { padding: 10px; gap: 8px 6px; }
+            .factor-table td { font-size: 12px; }
         }
     </style>
 </head>
@@ -901,27 +910,9 @@
     <section class="card" id="risk-scores">
         <div class="card-head"><span class="h2-icon">📊</span><h2 data-i18n="sub.riskScore">IP 风险评分</h2></div>
         
-        <!-- 风险评分布局：左侧环形图 + 右侧4个条形图 -->
+        <!-- 风险评分布局：4个维度条形图 -->
         <div class="risk-score-layout">
-            <!-- 左侧：综合评分环形图 -->
-            <div class="risk-ring-container">
-                <div class="overall-ring">
-                    <svg width="140" height="140" viewBox="0 0 140 140">
-                        <circle class="ring-bg" cx="70" cy="70" r="58" stroke-dasharray="364.42" stroke-dashoffset="0"/>
-                        <circle class="ring-fg" id="riskOnlyRing" cx="70" cy="70" r="58" stroke-dasharray="364.42" stroke-dashoffset="364.42"/>
-                    </svg>
-                    <div class="overall-ring-text">
-                        <div class="overall-ring-score" id="riskOnlyScore">--</div>
-                        <div class="overall-ring-label" data-i18n="label.riskOnly">综合评分</div>
-                    </div>
-                </div>
-                <div class="risk-ring-meta">
-                    <div class="overall-level" id="riskOnlyLevel" data-i18n="level.calculating">计算中...</div>
-                    <div class="overall-desc" id="riskOnlyDesc" data-i18n="desc.riskOnly">基于4个维度的综合评估</div>
-                </div>
-            </div>
-            
-            <!-- 右侧：4个维度条形图 -->
+            <!-- 4个维度条形图 -->
             <div class="risk-bars-container">
                 <!-- A. 渠道风险评分 -->
                 <div class="risk-bar-item">
@@ -1262,7 +1253,7 @@
             'unknown': '未知',
             'reachable': '可达',
             'unreachable': '不可达',
-            'queryFailed': '查询失败',
+            'queryFailed': '失败',
             'notConfigured': '未配置',
             'type.hosting': '机房',
             'type.business': '商业',
@@ -1279,7 +1270,7 @@
             'risk.risky': '存在风险',
             'risk.block': '建议封禁',
             'risk.unknown': '未知',
-            'risk.queryFailed': '查询失败',
+            'risk.queryFailed': '失败',
             'view': '查看',
             'map.unavailable': '无法获取位置信息',
             'visitSite': '访问被检测的网站',
@@ -1411,7 +1402,7 @@
             'unknown': 'Unknown',
             'reachable': 'Reachable',
             'unreachable': 'Unreachable',
-            'queryFailed': 'Query failed',
+            'queryFailed': 'Failed',
             'notConfigured': 'Not configured',
             'type.hosting': 'Hosting',
             'type.business': 'Business',
@@ -1428,7 +1419,7 @@
             'risk.risky': 'Risky',
             'risk.block': 'Recommend blocking',
             'risk.unknown': 'Unknown',
-            'risk.queryFailed': 'Query failed',
+            'risk.queryFailed': 'Failed',
             'view': 'View',
             'map.unavailable': 'Location unavailable',
             'visitSite': 'Visit the checked site',
@@ -1467,6 +1458,18 @@
         });
         document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
             el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+        });
+        document.querySelectorAll('.factor-table').forEach(function (wrap) {
+            var table = wrap.querySelector('table');
+            if (!table) return;
+            var heads = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) {
+                return (th.textContent || '').trim();
+            });
+            table.querySelectorAll('tbody tr').forEach(function (tr) {
+                Array.prototype.forEach.call(tr.children, function (td, i) {
+                    if (heads[i]) td.setAttribute('data-label', heads[i]);
+                });
+            });
         });
         document.querySelectorAll('.lang-btn').forEach(function (btn) {
             btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLang);
@@ -3385,60 +3388,6 @@
         // IP风险主导，但给予可达性固定20%权重
         var finalScore = Math.round(riskScore * 0.80 + reachScore * 0.20);
         finalScore = Math.min(100, Math.max(0, finalScore));
-        
-        // 更新UI - "IP 风险评分"卡片只显示纯风险评分（riskScore）
-        var riskOnlyScoreNum = document.getElementById('riskOnlyScore');
-        var riskOnlyRing = document.getElementById('riskOnlyRing');
-        var riskOnlyLevel = document.getElementById('riskOnlyLevel');
-        
-        if (riskOnlyScoreNum) {
-            riskOnlyScoreNum.textContent = Math.round(riskScore);
-        }
-        
-        if (riskOnlyRing) {
-            var circumference = 364.42;  // 2 * π * 58
-            var offset = circumference - (riskScore / 100) * circumference;
-            riskOnlyRing.style.strokeDashoffset = offset;
-            
-            // 移除旧的评分等级样式
-            riskOnlyRing.classList.remove('score-excellent', 'score-good', 'score-fair', 'score-poor', 'score-bad');
-            
-            // 根据分数添加对应样式
-            if (riskScore >= 80) {
-                riskOnlyRing.classList.add('score-excellent');
-            } else if (riskScore >= 60) {
-                riskOnlyRing.classList.add('score-good');
-            } else if (riskScore >= 40) {
-                riskOnlyRing.classList.add('score-fair');
-            } else if (riskScore >= 20) {
-                riskOnlyRing.classList.add('score-poor');
-            } else {
-                riskOnlyRing.classList.add('score-bad');
-            }
-        }
-        
-        // 更新等级文字
-        if (riskOnlyLevel) {
-            var levelText, levelClass;
-            if (riskScore >= 80) {
-                levelText = t('level.excellent');
-                levelClass = 'level-excellent';
-            } else if (riskScore >= 60) {
-                levelText = t('level.good');
-                levelClass = 'level-good';
-            } else if (riskScore >= 40) {
-                levelText = t('level.fair');
-                levelClass = 'level-fair';
-            } else if (riskScore >= 20) {
-                levelText = t('level.poor');
-                levelClass = 'level-poor';
-            } else {
-                levelText = t('level.bad');
-                levelClass = 'level-bad';
-            }
-            riskOnlyLevel.textContent = levelText;
-            riskOnlyLevel.className = 'overall-level ' + levelClass;
-        }
         
         // 更新顶部概览区域的环形图
         var overviewScoreNum = document.getElementById('overviewScoreNum');
