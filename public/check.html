@@ -719,13 +719,22 @@
             .risk-bars-container { width: 100%; }
             .overall-score { flex-direction: column; gap: 16px; padding: 18px 16px; }
             .overall-desc { max-width: 100%; }
-            .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .media-item { min-width: 0; }
+            .media-name { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+            .media-status { flex-shrink: 0; white-space: nowrap; }
+            .table-wrap.factor-table { overflow-x: visible; }
+            .factor-table table { min-width: 0; width: 100%; }
+            .factor-table th, .factor-table td { padding: 8px 3px; font-size: 11px; line-height: 1.35; }
+            .factor-table th { font-size: 10.5px; letter-spacing: 0; }
+            .factor-table th:first-child, .factor-table td:first-child { padding-left: 6px; }
         }
         @media (max-width: 520px) {
             .overview-top { flex-direction: column; align-items: stretch; }
             .overview-score-ring { align-self: center; }
             .ip-hero { width: 100%; }
             .ip-hero-value { font-size: 1.35rem; }
+            .media-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 400px) {
             .card { padding: 16px; }
@@ -734,7 +743,8 @@
             .overview-grid { grid-template-columns: 1fr; }
             .flag-chips, .flag-chips.col-4, .flag-chips.col-5 { grid-template-columns: 1fr; }
             .score-row { grid-template-columns: 76px 1fr 44px; gap: 4px 8px; }
-            .media-grid { grid-template-columns: 1fr; }
+            .factor-table th, .factor-table td { padding: 7px 2px; font-size: 10px; }
+            .factor-table th { font-size: 10px; }
         }
     </style>
 </head>
