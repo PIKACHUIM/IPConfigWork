@@ -3821,6 +3821,7 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
     async function run() {
         resetProgress();
         if (els.status) {
+            els.status.style.display = '';
             els.status.innerHTML = '<span class="loading"></span> ' + t('status.testing');
             els.status.className = 'status testing';
         }
@@ -4083,8 +4084,8 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
 
         updateProgress(t('progress.done'), totalSteps - currentProgress);
         if (els.status) {
-            els.status.innerHTML = '✅ ' + t('status.done');
             els.status.className = 'status success';
+            els.status.style.display = 'none';
         }
     }
     
@@ -4521,6 +4522,7 @@ export const CHECK_HTML: string = String.raw`<!DOCTYPE html>
         els.runBtn.addEventListener('click', function () {
             run().catch(function (err) {
                 if (els.status) {
+                    els.status.style.display = '';
                     els.status.innerHTML = '❌ ' + t('status.failed') + ': ' + (err && err.message || t('unknown'));
                     els.status.className = 'status error';
                 }
@@ -4795,7 +4797,7 @@ export const SPEED_HTML: string = String.raw`<!DOCTYPE html>
     :root[data-theme='light'] .badge.proxy { background: rgba(2, 132, 199, 0.12); color: #0284c7; }
 
     .select-dropdown {
-      position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+      position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 5;
       border-radius: 20px; border: 1px solid var(--border-strong);
       background: var(--surface-solid); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
       backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);

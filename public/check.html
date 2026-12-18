@@ -2771,6 +2771,7 @@
     async function run() {
         resetProgress();
         if (els.status) {
+            els.status.style.display = '';
             els.status.innerHTML = '<span class="loading"></span> ' + t('status.testing');
             els.status.className = 'status testing';
         }
@@ -3033,8 +3034,8 @@
 
         updateProgress(t('progress.done'), totalSteps - currentProgress);
         if (els.status) {
-            els.status.innerHTML = '✅ ' + t('status.done');
             els.status.className = 'status success';
+            els.status.style.display = 'none';
         }
     }
     
@@ -3471,6 +3472,7 @@
         els.runBtn.addEventListener('click', function () {
             run().catch(function (err) {
                 if (els.status) {
+                    els.status.style.display = '';
                     els.status.innerHTML = '❌ ' + t('status.failed') + ': ' + (err && err.message || t('unknown'));
                     els.status.className = 'status error';
                 }
